@@ -1,5 +1,5 @@
 # https://console.cloud.google.com/artifacts/docker/cloud-workstations-images/us-central1/predefined/code-oss
-FROM europe-west3-docker.pkg.dev/cloud-workstations-images/predefined/code-oss:latest@sha256:4dcaa97e65174ac201aa7690a8a9e882d8abc24290199c2859a1d41b6bd7c7e5 AS base
+FROM europe-west3-docker.pkg.dev/cloud-workstations-images/predefined/code-oss:latest@sha256:59f52468cc46b0f3af463fafaffc2e9bf81e2decb16dbb7c93cb8ed16f4bbcb3 AS base
 
 FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
 
