@@ -54,10 +54,15 @@ psql_run <<'SQL'
 SELECT format('CREATE ROLE %I LOGIN', :'user')
  WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'user')
 \gexec
--- non-superuser admins (Cloud SQL) need membership to create the role's schema
-SELECT format('GRANT %I TO %I', :'user', :'super')
- WHERE NOT (SELECT rolsuper FROM pg_roles WHERE rolname = :'super')
+-- non-superuser admins (Cloud SQL) must be able to SET ROLE to create the role's schema
+SELECT :SERVER_VERSION_NUM >= 160000 AS has_set_option \gset
+\if :has_set_option
+SELECT format('GRANT %I TO %I', :'user', :'super') WHERE NOT pg_has_role(:'super', :'user', 'SET')
 \gexec
+\else
+SELECT format('GRANT %I TO %I', :'user', :'super') WHERE NOT pg_has_role(:'super', :'user', 'MEMBER')
+\gexec
+\endif
 SELECT format('ALTER ROLE %I SET search_path TO %s', :'user',
               string_agg(quote_ident(btrim(s, ' "')), ', ' ORDER BY ord))
   FROM unnest(string_to_array(:'search_path', ',')) WITH ORDINALITY AS t(s, ord)
