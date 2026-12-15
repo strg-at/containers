@@ -92,8 +92,7 @@ SQL
     log "ensure shared schema ${POSTGRES_EXTENSIONS_SCHEMA} on ${init_db} ..."
     psql_run --dbname="${init_db}" <<'SQL'
 CREATE SCHEMA IF NOT EXISTS :"ext_schema";
-REVOKE ALL ON SCHEMA :"ext_schema" FROM PUBLIC;
-GRANT USAGE ON SCHEMA :"ext_schema" TO :"user";
+GRANT USAGE ON SCHEMA :"ext_schema" TO PUBLIC;
 SQL
   fi
 

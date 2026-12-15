@@ -47,11 +47,12 @@ configured on the server.
 
 By default extensions are created in the user's own schema, so dropping that schema also drops the
 extension and every column in other schemas that uses its types. With `POSTGRES_EXTENSIONS_SCHEMA`
-set, the schema is created owned by the admin user, `PUBLIC` loses its default access, and the user
-gets `USAGE` only. Extensions are created there, and an extension that already exists in another
-schema is moved there (`ALTER EXTENSION ... SET SCHEMA`; columns and indexes follow it). Extensions
-that are not relocatable stay where they are and only log a warning. Add the schema to
-`POSTGRES_SEARCH_PATH` so the user resolves the extension's types and functions.
+set, the schema is created owned by the admin user and every role in the database gets `USAGE`
+(`GRANT ... TO PUBLIC`), so all roles can use the extensions and only the admin can create objects
+there. Extensions are created there, and an extension that already exists in another schema is
+moved there (`ALTER EXTENSION ... SET SCHEMA`; columns and indexes follow it). Extensions that are
+not relocatable stay where they are and only log a warning. Add the schema to the
+`POSTGRES_SEARCH_PATH` of every user that resolves the extension's types and functions.
 
 ### Errors
 
