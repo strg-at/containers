@@ -124,7 +124,7 @@ SELECT format('ALTER EXTENSION %I SET SCHEMA %I', extname, :'ext_schema')
  WHERE extname = :'ext' AND extrelocatable
    AND extnamespace <> to_regnamespace(:'ext_schema')
 \gexec
-SELECT format('DO $w$ BEGIN RAISE WARNING %L; END $w$',
+SELECT format('DO $w$ BEGIN RAISE WARNING ''%%'', %L; END $w$',
               format('extension %s is not relocatable and stays in schema %s',
                      extname, extnamespace::regnamespace))
   FROM pg_extension
