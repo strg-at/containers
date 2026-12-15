@@ -39,8 +39,8 @@ for ext in "${requested[@]}"; do
   extensions+=("${ext}")
 done
 
-# advisory lock per session: concurrent db-init runs take turns on shared objects
-# values come from the environment (\getenv), not from argv
+# one psql session per step, holding an advisory lock: concurrent runs never execute the same
+# step at once. Values come from the environment (\getenv), not from argv.
 psql_run() {
   {
     cat <<'SQL'
@@ -84,6 +84,7 @@ SQL
   printf '%s\n' "${POSTGRES_PASS}" "${POSTGRES_PASS}"
 } | psql_run 2> >(grep -vE '^Enter (new password|it again)' >&2)
 
+target="${POSTGRES_EXTENSIONS_SCHEMA:-${POSTGRES_USER}}"
 for init_db in "${databases[@]}"; do
   log "ensure database ${init_db} ..."
   psql_run --set db="${init_db}" <<'SQL'
@@ -108,7 +109,6 @@ SQL
   fi
 
   for ext in "${extensions[@]}"; do
-    target="${POSTGRES_EXTENSIONS_SCHEMA:-${POSTGRES_USER}}"
     log "ensure extension ${ext} in schema ${target} on ${init_db} ..."
     psql_run --dbname="${init_db}" --set ext="${ext}" --set target="${target}" <<'SQL'
 SELECT format('CREATE EXTENSION IF NOT EXISTS %I%s CASCADE', :'ext',
