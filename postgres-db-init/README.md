@@ -19,13 +19,13 @@ database (schema) initialization helper
 
 |                                  | Description                                                                                 |
 | :------------------------------- | :------------------------------------------------------------------------------------------ |
-| **POSTGRES_HOST**                | postgres host                                                                               |
-| **POSTGRES_SUPER_USER**          | postgres admin user                                                                         |
-| **POSTGRES_SUPER_PASS**          | postgres admin password                                                                     |
-| **POSTGRES_SUPER_DB**            | postgres admin db                                                                           |
-| **POSTGRES_USER**                | postgres user                                                                               |
-| **POSTGRES_PASS**                | postgres password                                                                           |
-| **POSTGRES_DB**                  | postgres database; several separated by spaces, commas or newlines                          |
+| **POSTGRES_HOST** (\*)           | postgres host                                                                               |
+| **POSTGRES_SUPER_USER** (\*)     | postgres admin user                                                                         |
+| **POSTGRES_SUPER_PASS** (\*)     | postgres admin password                                                                     |
+| **POSTGRES_SUPER_DB** (\*)       | postgres admin db                                                                           |
+| **POSTGRES_USER** (\*)           | postgres user                                                                               |
+| **POSTGRES_PASS** (\*)           | postgres password                                                                           |
+| **POSTGRES_DB** (\*)             | postgres database; several separated by spaces, commas or newlines                          |
 | **POSTGRES_EXTENSIONS**          | extensions to create, separated like POSTGRES_DB, e.g. `vector uuid-ossp` (optional)        |
 | **POSTGRES_EXTENSION_UUID_OSSP** | create extension uuid-ossp (optional, boolean; same as listing it in POSTGRES_EXTENSIONS)   |
 | **POSTGRES_EXTENSION_ANON**      | create extension anon (optional, boolean; same as listing it in POSTGRES_EXTENSIONS)        |
@@ -43,6 +43,11 @@ database (schema) initialization helper
 are only ever added: removing one from the list does not drop it. Extensions that need server
 configuration (e.g. `shared_preload_libraries` for `pg_stat_statements` or `anon`) still need that
 configured on the server.
+
+### Search path
+
+`POSTGRES_SEARCH_PATH` is set on the role and applies to new connections. Removing the variable
+does not reset the role's search path.
 
 ### Shared extensions schema
 
