@@ -16,7 +16,9 @@ for var in POSTGRES_HOST POSTGRES_SUPER_USER POSTGRES_SUPER_PASS POSTGRES_SUPER_
 done
 [[ "${POSTGRES_PASS}" != *$'\n'* ]] || fail "POSTGRES_PASS must not contain a newline"
 
+ready_timeout="${POSTGRES_READY_TIMEOUT:-60}"
 until pg_isready --quiet; do
+  ((SECONDS < ready_timeout)) || fail "host '${PGHOST}' not ready after ${ready_timeout}s"
   log "waiting for host '${PGHOST}' ..."
   sleep 1
 done
@@ -46,6 +48,7 @@ psql_run() {
 \getenv super POSTGRES_SUPER_USER
 \getenv ext_schema POSTGRES_EXTENSIONS_SCHEMA
 \getenv search_path POSTGRES_SEARCH_PATH
+SET lock_timeout = '60s';
 SELECT pg_advisory_lock(hashtext('strg-at/postgres-db-init')) \gset
 SQL
     cat

@@ -32,6 +32,7 @@ database (schema) initialization helper
 | **POSTGRES_EXTENSION_VECTOR**    | create extension vector (optional, boolean; same as listing it in POSTGRES_EXTENSIONS)      |
 | **POSTGRES_EXTENSIONS_SCHEMA**   | install extensions in this shared schema instead of the user's schema (optional, see below) |
 | **POSTGRES_SEARCH_PATH**         | comma-separated search_path for the user, e.g. `$user, extensions` (optional)               |
+| **POSTGRES_READY_TIMEOUT**       | seconds to wait for the server to accept connections (optional, default 60)                 |
 
 | (\*) required
 
@@ -57,7 +58,9 @@ not relocatable stay where they are and only log a warning. Add the schema to th
 ### Errors
 
 The container stops at the first failing statement and exits non-zero. Names and passwords may
-contain quotes, dashes or upper-case letters.
+contain quotes, dashes or upper-case letters. It also fails when the server does not accept
+connections within `POSTGRES_READY_TIMEOUT`, or when a statement waits longer than 60 seconds for a
+lock.
 
 ### Password
 
