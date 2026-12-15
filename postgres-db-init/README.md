@@ -25,8 +25,8 @@ database (schema) initialization helper
 | **POSTGRES_SUPER_DB**            | postgres admin db                                                                           |
 | **POSTGRES_USER**                | postgres user                                                                               |
 | **POSTGRES_PASS**                | postgres password                                                                           |
-| **POSTGRES_DB**                  | postgres database (space-separated for several)                                             |
-| **POSTGRES_EXTENSIONS**          | extensions to create, space- or comma-separated, e.g. `vector uuid-ossp` (optional)         |
+| **POSTGRES_DB**                  | postgres database; several separated by spaces, commas or newlines                          |
+| **POSTGRES_EXTENSIONS**          | extensions to create, separated like POSTGRES_DB, e.g. `vector uuid-ossp` (optional)        |
 | **POSTGRES_EXTENSION_UUID_OSSP** | create extension uuid-ossp (optional, boolean; same as listing it in POSTGRES_EXTENSIONS)   |
 | **POSTGRES_EXTENSION_ANON**      | create extension anon (optional, boolean; same as listing it in POSTGRES_EXTENSIONS)        |
 | **POSTGRES_EXTENSION_VECTOR**    | create extension vector (optional, boolean; same as listing it in POSTGRES_EXTENSIONS)      |

@@ -21,8 +21,11 @@ until pg_isready --quiet; do
   sleep 1
 done
 
+# lists: split on spaces, commas and newlines, without glob expansion
+databases=()
+read -ra databases -d '' <<< "${POSTGRES_DB//,/ }" || true
 ext_list="${POSTGRES_EXTENSIONS:-}"
-read -ra requested <<< "${ext_list//,/ }"
+read -ra requested -d '' <<< "${ext_list//,/ }" || true
 [[ "${POSTGRES_EXTENSION_UUID_OSSP:-}" == "true" ]] && requested+=("uuid-ossp")
 [[ "${POSTGRES_EXTENSION_ANON:-}" == "true" ]] && requested+=("anon")
 [[ "${POSTGRES_EXTENSION_VECTOR:-}" == "true" ]] && requested+=("vector")
@@ -78,7 +81,7 @@ SQL
   printf '%s\n' "${POSTGRES_PASS}" "${POSTGRES_PASS}"
 } | psql_run 2> >(grep -vE '^Enter (new password|it again)' >&2)
 
-for init_db in ${POSTGRES_DB}; do
+for init_db in "${databases[@]}"; do
   log "ensure database ${init_db} ..."
   psql_run --set db="${init_db}" <<'SQL'
 SELECT format('CREATE DATABASE %I', :'db')
