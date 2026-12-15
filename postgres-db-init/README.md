@@ -55,8 +55,14 @@ that are not relocatable stay where they are and only log a warning. Add the sch
 
 ### Errors
 
-The container stops at the first failing statement and exits non-zero. Values are passed to SQL as
-psql variables, so passwords and names may contain quotes, dashes or upper-case letters.
+The container stops at the first failing statement and exits non-zero. Names and passwords may
+contain quotes, dashes or upper-case letters.
+
+### Password
+
+The user's password is set with psql's `\password` on every run. It is hashed on the client, so the
+plain password appears neither in the process list nor in the server's statement log. It must not
+contain a newline.
 
 ## How to test
 

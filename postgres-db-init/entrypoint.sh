@@ -8,10 +8,13 @@ export PGHOST="${POSTGRES_HOST:-}"
 export PGUSER="${POSTGRES_SUPER_USER:-}"
 export PGPASSWORD="${POSTGRES_SUPER_PASS:-}"
 export PGDATABASE="${POSTGRES_SUPER_DB:-}"
+export POSTGRES_EXTENSIONS_SCHEMA="${POSTGRES_EXTENSIONS_SCHEMA:-}"
+export POSTGRES_SEARCH_PATH="${POSTGRES_SEARCH_PATH:-}"
 
 for var in POSTGRES_HOST POSTGRES_SUPER_USER POSTGRES_SUPER_PASS POSTGRES_SUPER_DB POSTGRES_USER POSTGRES_PASS POSTGRES_DB; do
   [[ -n "${!var:-}" ]] || fail "environment variable ${var} missing"
 done
+[[ "${POSTGRES_PASS}" != *$'\n'* ]] || fail "POSTGRES_PASS must not contain a newline"
 
 until pg_isready --quiet; do
   log "waiting for host '${PGHOST}' ..."
@@ -32,17 +35,18 @@ for ext in "${requested[@]}"; do
 done
 
 # advisory lock per session: concurrent db-init runs take turns on shared objects
+# values come from the environment (\getenv), not from argv
 psql_run() {
   {
-    echo "SELECT pg_advisory_lock(hashtext('strg-at/postgres-db-init')) \\gset"
+    cat <<'SQL'
+\getenv user POSTGRES_USER
+\getenv super POSTGRES_SUPER_USER
+\getenv ext_schema POSTGRES_EXTENSIONS_SCHEMA
+\getenv search_path POSTGRES_SEARCH_PATH
+SELECT pg_advisory_lock(hashtext('strg-at/postgres-db-init')) \gset
+SQL
     cat
-  } | psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 \
-    --set user="${POSTGRES_USER}" \
-    --set pass="${POSTGRES_PASS}" \
-    --set super="${POSTGRES_SUPER_USER}" \
-    --set ext_schema="${POSTGRES_EXTENSIONS_SCHEMA:-}" \
-    --set search_path="${POSTGRES_SEARCH_PATH:-}" \
-    "$@"
+  } | setsid --wait psql --no-psqlrc --quiet --set ON_ERROR_STOP=1 "$@"
 }
 
 log "ensure role ${POSTGRES_USER} ..."
@@ -54,8 +58,6 @@ SELECT format('CREATE ROLE %I LOGIN', :'user')
 SELECT format('GRANT %I TO %I', :'user', :'super')
  WHERE NOT (SELECT rolsuper FROM pg_roles WHERE rolname = :'super')
 \gexec
-SELECT format('ALTER ROLE %I WITH PASSWORD %L', :'user', :'pass')
-\gexec
 SELECT format('ALTER ROLE %I SET search_path TO %s', :'user',
               string_agg(quote_ident(btrim(s, ' "')), ', ' ORDER BY ord))
   FROM unnest(string_to_array(:'search_path', ',')) WITH ORDINALITY AS t(s, ord)
@@ -63,6 +65,13 @@ SELECT format('ALTER ROLE %I SET search_path TO %s', :'user',
 HAVING count(*) > 0
 \gexec
 SQL
+
+# \password hashes client-side, so the server and its log never see the plain password.
+# Without a terminal (setsid in psql_run) its two prompts read the next two lines.
+{
+  echo '\password :"user"'
+  printf '%s\n' "${POSTGRES_PASS}" "${POSTGRES_PASS}"
+} | psql_run 2> >(grep -vE '^Enter (new password|it again)' >&2)
 
 for init_db in ${POSTGRES_DB}; do
   log "ensure database ${init_db} ..."
