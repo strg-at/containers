@@ -1,4 +1,4 @@
-FROM docker.io/jenkins/jenkins:2.581-jdk25@sha256:d01d5f4918085cd1884ffc88836b32e5267de553c8270b432424e8dfa3473fd4
+FROM docker.io/jenkins/jenkins:2.595-jdk25@sha256:2dce04f2c56553ff56146edd883db3d42e87d3ba2f9d45388b3d8af3a8e0c4ad
 
 USER root
 
